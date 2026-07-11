@@ -6,22 +6,60 @@ namespace Rpg
 {
     internal class Personagem
     {
-        public string nome;
-        public double vida, ataque, defesa;
-        public int mana, level, xp;
-        public int xpNecessario;
+        private double _vida;
+        public int _mana;
 
+        private static Random NumAleatorio = new Random();
 
-        public int CalcularXp()
+        #region Propriedades
+        public string Nome { get; set; }
+
+        public double Vida
         {
-            int xpNecessario = (int)(100 * Math.Pow(1.5, this.level - 1));
-            return xpNecessario;
+            get { return _vida; }
+
+            protected set
+            {
+                _vida = value;
+
+                if (_vida < 0)
+                {
+                    _vida = 0;
+                }
+            }
         }
+
+        protected double Ataque { get; set; }
+
+        public double Defesa { get; set; }
+
+        public int Mana
+        {
+            get
+            {
+                return _mana;
+            }
+            set
+            {
+                _mana = value;
+                if (_mana < 0)
+                {
+                    _mana = 0;
+                }
+            }
+        }
+
+        protected int Xp { get; set; }
+
+        protected int Level { get; set; }
+
+        protected int XpNecessario { get; set; }
+        #endregion
+
         public double Aleatorio()
         {
-            Random Aleatorio = new Random();
             double[] Multiplicadores = { 1.0, 1.5, 2 };
-            double Multiplicador = Multiplicadores[Aleatorio.Next(0, 3)];
+            double Multiplicador = Multiplicadores[NumAleatorio.Next(0, 3)];
 
             return Multiplicador;
         }
@@ -29,7 +67,23 @@ namespace Rpg
         {
             double Multiplicador = Aleatorio();
 
-            return (this.ataque * Multiplicador);
+            return (this.Ataque * Multiplicador);
+        }
+
+        public void AlterarVida(double vida)
+        {
+            Vida += vida;
+        }
+
+        public virtual void MostrarStatus()
+        {
+            Console.WriteLine($"{{ --- Status de {this.Nome} --- }}\n");
+
+            Console.WriteLine($"| Vida: {this.Vida}");
+            Console.WriteLine($"| Ataque: {this.Ataque}");
+            Console.WriteLine($"| Defesa: {this.Defesa}");
+            Console.Write($"| Level: {this.Level}");
+
         }
     }
 }

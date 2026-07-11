@@ -8,14 +8,12 @@ namespace Rpg
     {
         public Inimigo(string nome, double vida, double ataque, int level)
         {
-            this.nome = nome;
-            this.vida = vida;
-            this.ataque = ataque;
-            this.defesa = 1;
-            this.level = level;
-            this.xp = CalcularXp();
+            this.Nome = nome;
+            this.Vida = vida;
+            this.Ataque = ataque;
+            this.Defesa = 1;
+            this.Level = level;
         }
 
-        
     }
 }

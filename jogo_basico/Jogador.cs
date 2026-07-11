@@ -8,7 +8,7 @@ namespace Rpg
     internal class Jogador : Personagem
     {
 
-        int xpGanho = 10;
+        int XpGanho = 10;
         public Dictionary<int, (string nomeMagia, int custoMana, double forcaMagia)> magias = new()
         {
             {1, ("Bola de fogo", 10, 15) },
@@ -17,14 +17,20 @@ namespace Rpg
 
         public Jogador(string nome)
         {
-            this.vida = 100;
-            this.ataque = 5;
-            this.defesa = 1;
-            this.mana = 5;
-            this.level = 1;
-            this.xp = 0;
-            this.nome = nome;
-            this.xpNecessario = CalcularXp();
+            this.Vida = 100;
+            this.Ataque = 5;
+            this.Defesa = 1;
+            this.Mana = 9999;
+            this.Level = 1;
+            this.Xp = 0;
+            this.Nome = nome;
+            this.XpNecessario = CalcularXp();
+        }
+
+        public int CalcularXp()
+        {
+            int xpNecessario = (int)(100 * Math.Pow(1.5, this.Level - 1));
+            return xpNecessario;
         }
 
         public double usar_magia(int num)
@@ -33,50 +39,44 @@ namespace Rpg
             double Multiplicador = Aleatorio();
             double forcaMagia;
 
-            if (this.mana < magias[num].custoMana)
+            if (this.Mana < magias[num].custoMana)
             {
                 return -1;
             }
             forcaMagia = this.magias[num].forcaMagia;
-            this.mana -= this.magias[num].custoMana;
+            this.Mana -= this.magias[num].custoMana;
 
             return (forcaMagia * Multiplicador);
         }
 
         public void uparXpLevel()
         {
-            this.xp += xpGanho;
-            int xpNecessario = this.xpNecessario;
+            this.Xp += XpGanho;
+            int xpNecessario = this.XpNecessario;
             
-            if (this.xp >= xpNecessario)
+            if (this.Xp >= xpNecessario)
             {
-                while (xp >= xpNecessario)
+                while (Xp >= xpNecessario)
                 {
-                    this.level++;
-                    this.ataque += 2;
-                    this.xpGanho += 5;
-                    this.xp -= xpNecessario;
+                    this.Level++;
+                    this.Ataque += 2;
+                    this.XpGanho += 5;
+                    this.Xp -= xpNecessario;
                     xpNecessario = CalcularXp();
                 }
-                Console.WriteLine($"| Você upou para o level {this.level}!");
-                this.xpNecessario = xpNecessario;
+                Console.WriteLine($"| Você upou para o level {this.Level}!");
+                this.XpNecessario = xpNecessario;
             }
             
             
         }
-        public void MostrarStatus()
-        {
-            Console.Clear();
-            Console.WriteLine($"--- Status de {this.nome} ---\n");
-            Console.WriteLine($"| Vida: {this.vida}");
-            Console.WriteLine($"| Ataque: {this.ataque}");
-            Console.WriteLine($"| Defesa: {this.defesa}");
-            Console.WriteLine($"| Mana: {this.mana}");
-            Console.WriteLine($"| Level: {this.level}");
-            Console.WriteLine($"| XP: {this.xp}/{this.xpNecessario}\n");
 
-            Console.Write("Aperte qualquer tecla para prosseguir...");
-            Console.ReadKey();
+        public override void MostrarStatus()
+        {
+            base.MostrarStatus();
+            Console.WriteLine($"| XP: {this.Xp}/{this.XpNecessario}");
+            Console.WriteLine($"| Mana: {this.Mana}\n");
         }
+
     }
 }

@@ -9,6 +9,9 @@ namespace Rpg
     internal class Jogo
     {
         Jogador player;
+
+        private static readonly Random random = new Random();
+
         public void Menu()
         {
             Console.Write("Para iniciar insira o nome do jogador: ");
@@ -35,7 +38,10 @@ namespace Rpg
                         Lutar();
                         break;
                     case 2:
+                        Console.Clear();
                         player.MostrarStatus();
+                        Console.Write("Aperte qualquer tecla para prosseguir...");
+                        Console.ReadKey();
                         break;
                     default:
                         Console.WriteLine("Opção inválida\n");
@@ -62,7 +68,7 @@ namespace Rpg
                 }
                 Console.WriteLine("| 0 - Sair\n");
 
-                Console.WriteLine($"| Mana: {player.mana}\n");
+                Console.WriteLine($"| Mana: {player.Mana}\n");
                 Console.Write("| Opção: ");
                 op = int.Parse(Console.ReadLine());
 
@@ -72,7 +78,7 @@ namespace Rpg
                     if (poderMagia < 0)
                     {
                         Console.WriteLine("| Você não tem mana suficiente para usar essa magia!\n");
-                        Console.WriteLine($"| Você tem {player.mana} de mana\n");
+                        Console.WriteLine($"| Você tem {player.Mana} de mana\n");
                     }
                     else
                     {
@@ -94,11 +100,15 @@ namespace Rpg
 
         }
 
+        public int NumAleatorio(int min, int max)
+        {
+            int sorteio = random.Next(min, max + 1);
+
+            return sorteio;
+        }
         Inimigo GerarInimigo()
         {
-            
-            Random random = new Random();
-            int sorteio = random.Next(1, 4);
+            int sorteio = NumAleatorio(1, 3);
 
             if (sorteio == 1) return new Inimigo("Goblin", 30, 8, 3);
             if (sorteio == 2) return new Inimigo("Orc", 60, 15, 5);
@@ -111,51 +121,48 @@ namespace Rpg
             int op = 0;
             
             Inimigo inimigoAtual = GerarInimigo();
-            string[] turnoAtual = {player.nome, inimigoAtual.nome };
+            string[] turnoAtual = {player.Nome, inimigoAtual.Nome };
             do
             {
                 Console.Clear();
-                Console.WriteLine($"--- Turno de {turnoAtual[atual]} ---");
+                Console.WriteLine($"{{ --- Turno de {turnoAtual[atual]} --- }}");
                 Console.WriteLine("| 1 - Atacar");
                 Console.WriteLine("| 2 - Defender");
                 Console.WriteLine("| 3 - Usar Magia\n");
 
-                Console.WriteLine($"-- Informações de {player.nome} --");
-                Console.WriteLine($"| Vida: {player.vida}");
-                Console.WriteLine($"| Level: {player.level} | XP: {player.xp}\n");
+                Console.WriteLine(" - - - - - - - - - - - - - -\n");
 
-                Console.WriteLine($"-- Informações de {inimigoAtual.nome} --");
+                player.MostrarStatus();
 
-                Console.WriteLine($"| Vida: {inimigoAtual.vida}");
-                Console.WriteLine($"| Level: {inimigoAtual.level} | XP: {inimigoAtual.xp}\n");
+                inimigoAtual.MostrarStatus();
                 if (atual == 0)
                 {
-                    Console.Write("|Opção: ");
+                    Console.Write("\n\n|Opção: ");
                     op = int.Parse(Console.ReadLine());
 
                     switch (op)
                     {
                         case 1:
-                            double poderAtaque = player.Atacar()*inimigoAtual.defesa;
-                            inimigoAtual.vida -= poderAtaque;
+                            double poderAtaque = player.Atacar()*inimigoAtual.Defesa;
+                            inimigoAtual.AlterarVida(-poderAtaque);
                             Console.WriteLine($"| Você atacou e causou {poderAtaque} de dano!\n");
                             
-                            inimigoAtual.defesa = 1;
+                            inimigoAtual.Defesa = 1;
                             break;
 
                         case 2:
-                            Console.WriteLine($"| {player.nome} defendeu!\n");
-                            player.defesa = 0.5;
+                            Console.WriteLine($"| {player.Nome} defendeu!\n");
+                            player.Defesa = 0.5;
                             break;
 
                         case 3:
                             double danoMagia = menuMagia();
                             if (danoMagia < 0) continue;
 
-                            danoMagia *= inimigoAtual.defesa;
-                            inimigoAtual.vida -= danoMagia;
+                            danoMagia *= inimigoAtual.Defesa;
+                            inimigoAtual.AlterarVida(-danoMagia);
                             Console.WriteLine($"| Você usou uma magia e causou {danoMagia} de dano!\n");
-                            inimigoAtual.defesa = 1;
+                            inimigoAtual.Defesa = 1;
                             break;
 
                         default:
@@ -171,43 +178,42 @@ namespace Rpg
                     atual--;
                 }
 
-                player.mana++;
+                player.Mana++;
 
-                if (player.vida <= 0)
+                if (player.Vida <= 0)
                 {
                     Console.WriteLine("---- Você morreu ----");
                 }
-                else if (inimigoAtual.vida <= 0)
+                else if (inimigoAtual.Vida <= 0)
                 {
-                    Console.WriteLine($"---- {inimigoAtual.nome} morreu ----");
+                    Console.WriteLine($"---- {inimigoAtual.Nome} morreu ----");
                     player.uparXpLevel();
                 }
 
-                inimigoAtual.defesa = 1;
-                player.defesa = 1;
+                inimigoAtual.Defesa = 1;
+                player.Defesa = 1;
                 Console.Write("Aperte qualquer tecla para prosseguir...");
                 Console.ReadKey();
 
-            } while (inimigoAtual.vida > 0 && player.vida > 0);
+            } while (inimigoAtual.Vida > 0 && player.Vida > 0);
             
         }
 
         void inimigoTurno(Inimigo inimigoAtual)
         {
-            Random random = new Random();
-            int sorteio = random.Next(1, 3);
+            int sorteio = NumAleatorio(1, 2);
 
-            Console.WriteLine($"| O inimigo está pensando...");
+            Console.WriteLine($"\n\n4| O inimigo está pensando...");
             Thread.Sleep(1500);
             if (sorteio == 1)
             {
-                double danoInimigo = inimigoAtual.Atacar()*player.defesa;
-                player.vida -= danoInimigo;
+                double danoInimigo = inimigoAtual.Atacar()*player.Defesa;
+                player.AlterarVida(-danoInimigo);
                 Console.WriteLine($"| O inimigo atacou e causou {danoInimigo} de dano!\n");
-                player.defesa = 1;
+                player.Defesa = 1;
             }
             else {
-                inimigoAtual.defesa = 0.5;
+                inimigoAtual.Defesa = 0.5;
                 Console.WriteLine("| O inimigo defendeu!\n");
             }
 

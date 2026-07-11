@@ -62,38 +62,32 @@ namespace Rpg
             {
                 Console.Clear();
                 Console.WriteLine("--- Escolha uma magia ---\n");
-                foreach (var magia in player.magias)
-                {
-                    Console.WriteLine($"| {magia.Key} - {magia.Value.nomeMagia}: {magia.Value.custoMana} Mana");
-                }
+                player.MostrarMagias();
                 Console.WriteLine("| 0 - Sair\n");
 
                 Console.WriteLine($"| Mana: {player.Mana}\n");
                 Console.Write("| Opção: ");
                 op = int.Parse(Console.ReadLine());
 
-                if (player.magias.ContainsKey(op))
+                if (op != 0)
                 {
-                    double poderMagia = player.usar_magia(op);
-                    if (poderMagia < 0)
+                    double PoderMagia = player.UsarMagia(op);
+                    if (PoderMagia == -1)
+                    {
+                        Console.WriteLine("Essa magia não existe");
+                    }
+
+                    else if (PoderMagia == -2)
                     {
                         Console.WriteLine("| Você não tem mana suficiente para usar essa magia!\n");
-                        Console.WriteLine($"| Você tem {player.Mana} de mana\n");
                     }
-                    else
-                    {
-                        return poderMagia;
-                    }
+
+                    else { return PoderMagia; }
+
+                }
+                else { return -1; }
+                
                     
-                }
-
-                else if (op == 0) return -1;
-
-                else
-                {
-                    Console.WriteLine("Essa magia não existe");
-                }
-                Console.Write("Aperte qualquer tecla para prosseguir...");
                 Console.ReadKey();
             } while (true);
             
@@ -175,23 +169,24 @@ namespace Rpg
                 else
                 {
                     inimigoTurno(inimigoAtual);
+                    player.Mana++;
+                    player.Defesa = 1;
                     atual--;
                 }
 
-                player.Mana++;
-
+                
                 if (player.Vida <= 0)
                 {
                     Console.WriteLine("---- Você morreu ----");
+                    break;
                 }
                 else if (inimigoAtual.Vida <= 0)
                 {
                     Console.WriteLine($"---- {inimigoAtual.Nome} morreu ----");
                     player.uparXpLevel();
+                    break;
                 }
 
-                inimigoAtual.Defesa = 1;
-                player.Defesa = 1;
                 Console.Write("Aperte qualquer tecla para prosseguir...");
                 Console.ReadKey();
 
@@ -203,7 +198,7 @@ namespace Rpg
         {
             int sorteio = NumAleatorio(1, 2);
 
-            Console.WriteLine($"\n\n4| O inimigo está pensando...");
+            Console.WriteLine($"\n\n| O inimigo está pensando...");
             Thread.Sleep(1500);
             if (sorteio == 1)
             {

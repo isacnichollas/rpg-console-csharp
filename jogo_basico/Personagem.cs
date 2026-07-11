@@ -6,12 +6,11 @@ namespace Rpg
 {
     internal class Personagem
     {
+        #region Atributos
         private double _vida;
-        public int _mana;
 
         private static Random NumAleatorio = new Random();
 
-        #region Propriedades
         public string Nome { get; set; }
 
         public double Vida
@@ -33,21 +32,6 @@ namespace Rpg
 
         public double Defesa { get; set; }
 
-        public int Mana
-        {
-            get
-            {
-                return _mana;
-            }
-            set
-            {
-                _mana = value;
-                if (_mana < 0)
-                {
-                    _mana = 0;
-                }
-            }
-        }
 
         protected int Xp { get; set; }
 
@@ -56,6 +40,8 @@ namespace Rpg
         protected int XpNecessario { get; set; }
         #endregion
 
+
+        #region Metodos
         public double Aleatorio()
         {
             double[] Multiplicadores = { 1.0, 1.5, 2 };
@@ -85,5 +71,6 @@ namespace Rpg
             Console.Write($"| Level: {this.Level}");
 
         }
+        #endregion
     }
 }
